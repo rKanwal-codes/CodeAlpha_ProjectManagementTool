@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeAlpha | My Projects</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav>
+  <a href="dashboard.html" class="brand">📋 Project Manager</a>
+  <div class="links" id="navLinks"></div>
+</nav>
+
+<div class="container">
+  <h1>My Projects</h1>
+
+  <div class="card">
+    <h3>Create a new project</h3>
+    <div class="new-project-form">
+      <input type="text" id="projName" placeholder="Project name" />
+      <input type="text" id="projDesc" placeholder="Short description (optional)" />
+      <button class="primary" id="createBtn">Create</button>
+    </div>
+    <p class="error" id="createError"></p>
+  </div>
+
+  <div class="project-grid" id="projects">Loading projects...</div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  requireAuth();
+
+  function loadProjects() {
+    fetch(`${API_BASE}/projects`, { headers: authHeaders() })
+      .then((res) => res.json())
+      .then((projects) => {
+        const grid = document.getElementById("projects");
+        if (!projects.length) {
+          grid.innerHTML = "<p>No projects yet. Create your first one above!</p>";
+          return;
+        }
+        grid.innerHTML = projects
+          .map(
+            (p) => `
+            <a class="project-card" href="board.html?id=${p.id}">
+              <h3>${escapeHtml(p.name)}</h3>
+              <p>${escapeHtml(p.description || "No description")}</p>
+              <span class="member-count">${p.members.length + 1} member(s) &middot; Owner: ${escapeHtml(p.ownerName)}</span>
+            </a>
+          `
+          )
+          .join("");
+      });
+  }
+
+  document.getElementById("createBtn").onclick = () => {
+    const name = document.getElementById("projName").value.trim();
+    const description = document.getElementById("projDesc").value.trim();
+    const errorEl = document.getElementById("createError");
+    errorEl.textContent = "";
+    if (!name) { errorEl.textContent = "Project name is required"; return; }
+
+    fetch(`${API_BASE}/projects`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ name, description })
+    })
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) throw new Error(data.error || "Failed to create project");
+        document.getElementById("projName").value = "";
+        document.getElementById("projDesc").value = "";
+        loadProjects();
+      })
+      .catch((err) => (errorEl.textContent = err.message));
+  };
+
+  loadProjects();
+</script>
+
+</body>
+</html>

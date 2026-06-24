@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeAlpha | Register</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav>
+  <a href="login.html" class="brand">📋 Project Manager</a>
+  <div class="links" id="navLinks"></div>
+</nav>
+
+<div class="card auth-card">
+  <h2>Create an Account</h2>
+  <form id="registerForm">
+    <input type="text" id="name" placeholder="Full Name" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <input type="password" id="password" placeholder="Password" required minlength="6" />
+    <button type="submit" class="primary" style="width:100%;">Register</button>
+  </form>
+  <p class="error" id="registerError"></p>
+  <p class="success" id="registerSuccess"></p>
+  <p>Already have an account? <a href="login.html">Login here</a></p>
+</div>
+
+<script src="app.js"></script>
+<script>
+  document.getElementById("registerForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const errorEl = document.getElementById("registerError");
+    const successEl = document.getElementById("registerSuccess");
+    errorEl.textContent = "";
+    successEl.textContent = "";
+
+    fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password })
+    })
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!ok) throw new Error(data.error || "Registration failed");
+        successEl.textContent = "Registration successful! Redirecting to login...";
+        setTimeout(() => (window.location.href = "login.html"), 1200);
+      })
+      .catch((err) => (errorEl.textContent = err.message));
+  });
+</script>
+
+</body>
+</html>

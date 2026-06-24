@@ -1,0 +1,13 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Rukhsana Kanwal",
+      "email": "rukhsanakanwal059@gmail.com",
+      "password": "$2a$10$y99kcUTgP0xZvG8Q5dzZRuB6wBzXXoQ1d2ueRWAcOifwPgpnu8iPK"
+    }
+  ],
+  "projects": [],
+  "tasks": [],
+  "comments": []
+}
